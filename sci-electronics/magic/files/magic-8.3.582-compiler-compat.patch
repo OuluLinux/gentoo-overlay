@@ -1,0 +1,20 @@
+--- a/scripts/configure.in
++++ b/scripts/configure.in
+@@ -1457,7 +1457,7 @@
+     dnl 64-bit support for AMD Opteron
+     case $target in
+ 	*x86_64*)
+-	    CFLAGS="${CFLAGS} -m64 -fPIC -Werror=implicit-function-declaration"
++	    CFLAGS="${CFLAGS} -m64 -fPIC -Wimplicit-function-declaration"
+ 	    ;;
+     esac
+     if test $usingOGL ; then
+@@ -1471,7 +1471,7 @@
+     ;;
+   *-emscripten*)
+     AC_DEFINE(linux)
+-    CFLAGS="${CFLAGS} -fPIC -Werror=implicit-function-declaration -Wno-int-conversion -Wno-implicit-int"
++    CFLAGS="${CFLAGS} -fPIC -Wimplicit-function-declaration -Wno-int-conversion -Wno-implicit-int"
+     ;;
+   *solaris*)
+     AC_DEFINE(SYSV)

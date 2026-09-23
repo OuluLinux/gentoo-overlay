@@ -5,7 +5,7 @@ EAPI=8
 
 PYTHON_COMPAT=( python3_{11..12} )
 
-inherit python-any-r1
+inherit autotools python-any-r1
 
 TECH_MOSIS_VER="2002a"
 
@@ -40,7 +40,8 @@ BDEPEND="app-shells/tcsh
 	${PYTHON_DEPS}"
 
 PATCHES=(
-	"${FILESDIR}"/${PN}-8.3.232-libdir.patch
+	"${FILESDIR}"/${PN}-8.3.582-compiler-compat.patch
+	"${FILESDIR}"/${PN}-8.3.582-termio-compat.patch
 )
 
 DOCS=( README.md README.Tcl TODO )
@@ -51,6 +52,9 @@ src_prepare() {
 	# Don't embed MAGIC_COMMIT
 	sed -i 's/git rev-parse HEAD//' scripts/defs.mak.in || die
 
+	# Use autotools libdir instead of hardcoded /lib (bug #887691)
+	sed -i 's/^INSTALL_LIBDIR\s*= @DIST_DIR@\/lib/INSTALL_LIBDIR = ${libdir}/' scripts/defs.mak.in || die
+
 	pushd scripts &>/dev/null || die
 	mv configure.in configure.ac || die
 	popd &>/dev/null || die
@@ -60,15 +64,17 @@ src_prepare() {
 	for ac_aux_file in install-sh config.guess config.sub ; do
 		ln -s scripts/${ac_aux_file} ${ac_aux_file} || die
 	done
+
+	# Copy termio_compat.h to source tree for -include ../termio_compat.h
+	cp "${FILESDIR}/termio_compat.h" "${S}/termio_compat.h" || die
+
+	# Regenerate configure script from patched configure.ac
+	pushd scripts &>/dev/null || die
+	eautoreconf -f
+	popd &>/dev/null || die
 }
 
 src_configure() {
-	# Short-circuit top-level configure script to retain CFLAGS
-	# Fix tcl/tk detection, bug #447868
-	# Also adjust flags to handle the function declaration issues in legacy code
-	export CFLAGS="${CFLAGS} -Wno-error=implicit-function-declaration -Wno-implicit-function-declaration"
-	export CPPFLAGS="${CPPFLAGS} -Wno-error=implicit-function-declaration -Wno-implicit-function-declaration"
-
 	cd scripts || die
 	econf \
 		--with-tcl="/usr/$(get_libdir)" \
@@ -80,6 +86,10 @@ src_configure() {
 		$(use_enable cairo cairo-offscreen) \
 		$(use_with cairo) \
 		$(use_with opengl)
+}
+
+src_compile() {
+	emake
 }
 
 src_install() {

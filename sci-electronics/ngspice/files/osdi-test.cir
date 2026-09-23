@@ -1,0 +1,21 @@
+* OSDI functionality test for ngspice
+* Loads an OSDI library and runs DC operating point analysis
+
+*#pre_osdi resistor.osdi
+
+.title OSDI Test - Simple Voltage Divider with OSDI Resistor
+
+* Voltage source
+V1 in 0 DC 10
+
+* OSDI resistor model definition
+.model osdi_resistor_model osdi_resistor
+
+* OSDI resistor instances
+N1 in mid osdi_resistor_model
+N2 mid 0 osdi_resistor_model
+
+* DC operating point analysis
+.op
+
+.end

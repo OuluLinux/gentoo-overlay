@@ -1,0 +1,12 @@
+`include "disciplines.vams"
+
+module osdi_resistor(p, n);
+  parameter real R = 1.0;
+  inout p, n;
+  electrical p, n;
+  real i;
+  analog begin
+    i = (V(p) - V(n)) / R;
+    I(p, n) <+ i;
+  end
+endmodule

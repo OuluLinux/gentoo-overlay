@@ -1,0 +1,13 @@
+--- a/scripts/configure.in
++++ b/scripts/configure.in
+@@ -1943,3 +1943,10 @@
+ AC_SUBST(MAKE_READLINE, [$use_bundled_readline])
+
++if test "$GCC" = "yes" ; then
++  # Make compiler more permissive for legacy code
++  # Use older C standard that's more permissive with function declarations
++  CFLAGS="$CFLAGS -std=gnu89"
++  # Define flags for termio compatibility
++  CFLAGS="$CFLAGS -D_GNU_SOURCE -D_DEFAULT_SOURCE -include ../termio_compat.h"
++fi
+ AC_CONFIG_FILES([defs.mak])
