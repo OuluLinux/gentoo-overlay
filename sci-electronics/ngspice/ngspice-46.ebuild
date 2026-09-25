@@ -8,7 +8,7 @@ inherit autotools flag-o-matic multibuild toolchain-funcs virtualx
 DESCRIPTION="The Next Generation Spice (Electronic Circuit Simulator)"
 HOMEPAGE="https://ngspice.sourceforge.io/"
 SRC_URI="
-	https://downloads.sourceforge.net/ngspice/${P}.tar.gz
+	https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/old-releases/46/${P}.tar.gz
 	doc? ( https://downloads.sourceforge.net/ngspice/${P}-manual.pdf )
 "
 
