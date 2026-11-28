@@ -16,6 +16,7 @@ IUSE="+ffmpeg"
 
 RDEPEND="
 	media-libs/libsdl2[opengl,sound,video]
+	media-libs/openmiles
 	virtual/opengl
 	ffmpeg? (
 		media-video/ffmpeg:=
