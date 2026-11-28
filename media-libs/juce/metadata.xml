@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>dominique_libre@users.sourceforge.net</email>
+		<name>pro-audio overlay team</name>
+	</maintainer>
+	<use>
+		<flag name="demo">Build the demo examples</flag>
+		<flag name="extras">Build the JUCE utility applications (AudioPluginHost, UnitTestRunner, etc.)</flag>
+		<flag name="jucer">Build the Projucer IDE</flag>
+		<flag name="ladspa">Enable LADSPA audio plugin host support</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">juce-framework/JUCE</remote-id>
+	</upstream>
+</pkgmetadata>
