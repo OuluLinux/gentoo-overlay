@@ -13,13 +13,17 @@ SRC_URI="https://github.com/maci0/openmiles/archive/refs/tags/v${PV}.tar.gz -> $
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="~amd64"
-IUSE=""
+IUSE="+soundfont"
 
 BDEPEND="
 	virtual/pkgconfig
 "
 DEPEND=""
-RDEPEND="${DEPEND}"
+RDEPEND="
+	soundfont? (
+		media-sound/fluid-soundfont
+	)
+"
 
 DOCS=( "README.md" "CHANGELOG.md" "docs/API_STATUS.md" )
 
@@ -62,4 +66,14 @@ _EOF_
 	insinto /usr/$(get_libdir)/pkgconfig
 	doins "${T}/openmiles.pc"
 	dosym openmiles.pc /usr/$(get_libdir)/pkgconfig/mss32.pc
+}
+
+pkg_postinst() {
+	if use soundfont; then
+		elog "A default SoundFont is provided by media-sound/fluid-soundfont"
+		elog "at /usr/share/sounds/sf2/FluidR3_GM.sf2"
+	else
+		elog "MIDI playback in OpenMiles requires a SoundFont (.sf2 file)."
+		elog "Install media-sound/fluid-soundfont or provide your own SoundFont."
+	fi
 }
