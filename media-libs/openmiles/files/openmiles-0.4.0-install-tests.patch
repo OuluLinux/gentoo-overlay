@@ -1,0 +1,26 @@
+--- a/build.zig
++++ b/build.zig
+@@ -329,7 +329,7 @@
+             // the compile directory, so two builds of one commit at different
+             // paths produce different DLL bytes. Stripping drops the directory,
+             // which is what makes the shipped artifact path independent.
+-            .strip = true,
++            .strip = false,
+         }),
+     });
+ 
+@@ -436,6 +436,8 @@
+     const run_engine_tests = b.addRunArtifact(engine_tests);
+     test_step.dependOn(&run_engine_tests.step);
+ 
++    const install_tests = b.option(bool, "install-tests", "Install test executables") orelse false;
++    if (install_tests) {
+     // C test executables
+     const c_tests = [_]struct { name: []const u8, source: []const u8 }{
+         .{ .name = "play_test", .source = "tests/play_test.c" },
+@@ -548,4 +550,5 @@
+     } else |_| {
+         std.debug.print("note: test_media/ not found, test fixtures are not installed\n", .{});
+     }
++    }
+ }
