@@ -12,14 +12,20 @@ EGIT_REPO_URI="https://github.com/SeppoPakonen/gta2_re_sdl.git"
 LICENSE="all-rights-reserved"
 SLOT="0"
 KEYWORDS=""
-IUSE="+ffmpeg"
+IUSE="ffmpeg +sdl2 sdl3"
+REQUIRED_USE="^^ ( sdl2 sdl3 )"
 
 RDEPEND="
-	media-libs/libsdl2[opengl,sound,video]
 	media-libs/openmiles
 	virtual/opengl
 	ffmpeg? (
 		media-video/ffmpeg:=
+	)
+	sdl2? (
+		media-libs/libsdl2[opengl,sound,video]
+	)
+	sdl3? (
+		media-libs/libsdl3[opengl]
 	)
 "
 DEPEND="${RDEPEND}"
@@ -36,7 +42,7 @@ src_prepare() {
 
 src_configure() {
 	local mycmakeargs=(
-		-DGTA2_BACKEND=SDL2
+		-DGTA2_BACKEND=$(usex sdl3 SDL3 SDL2)
 		-DGTA2_MATCHING_BUILD=OFF
 	)
 	cmake_src_configure
