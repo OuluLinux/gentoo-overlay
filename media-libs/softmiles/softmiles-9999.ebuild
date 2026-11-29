@@ -24,7 +24,10 @@ IUSE="+fluidsynth static-libs"
 
 RDEPEND="
 	media-libs/openal
-	fluidsynth? ( >=media-sound/fluidsynth-2.0.0:= )
+	fluidsynth? (
+		>=media-sound/fluidsynth-2.0.0:=
+		media-sound/fluid-soundfont
+	)
 	!media-libs/openmiles
 "
 DEPEND="
