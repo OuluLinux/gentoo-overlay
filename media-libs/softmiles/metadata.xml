@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>sblo@users.noreply.github.com</email>
+		<name>sblo</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">OuluLinux/SoftMiles</remote-id>
+		<bugs-to>https://github.com/OuluLinux/SoftMiles/issues</bugs-to>
+	</upstream>
+	<use>
+		<flag name="fluidsynth">Enable MIDI synthesis support via FluidSynth</flag>
+	</use>
+</pkgmetadata>

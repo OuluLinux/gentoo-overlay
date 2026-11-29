@@ -16,7 +16,10 @@ IUSE="ffmpeg +sdl2 sdl3"
 REQUIRED_USE="^^ ( sdl2 sdl3 )"
 
 RDEPEND="
-	media-libs/openmiles
+	|| (
+		media-libs/softmiles
+		media-libs/openmiles
+	)
 	virtual/opengl
 	ffmpeg? (
 		media-video/ffmpeg:=

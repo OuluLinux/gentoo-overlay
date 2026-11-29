@@ -23,6 +23,7 @@ RDEPEND="
 	soundfont? (
 		media-sound/fluid-soundfont
 	)
+	!media-libs/softmiles
 "
 
 DOCS=( "README.md" "CHANGELOG.md" "docs/API_STATUS.md" )
