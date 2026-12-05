@@ -11,6 +11,7 @@ inherit cmake desktop git-r3 toolchain-funcs xdg
 DESCRIPTION="reG2 (SeppoPakonen fork, live): native GTA2 engine built from the decompiled source, needs your own copy of the game"
 HOMEPAGE="https://github.com/SeppoPakonen/reG2"
 EGIT_REPO_URI="https://github.com/SeppoPakonen/reG2.git"
+EGIT_BRANCH="dev"
 
 LICENSE="AGPL-3+ LGPL-2.1+ MIT all-rights-reserved"
 SLOT="0"
