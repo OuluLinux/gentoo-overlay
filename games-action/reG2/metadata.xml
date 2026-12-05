@@ -6,7 +6,7 @@
 		<name>sblo</name>
 	</maintainer>
 	<upstream>
-		<remote-id type="github">SeppoPakonen/gta2_re_sdl</remote-id>
-		<bugs-to>https://github.com/SeppoPakonen/gta2_re_sdl/issues</bugs-to>
+		<remote-id type="github">reG2-project/reG2</remote-id>
+		<bugs-to>https://github.com/reG2-project/reG2/issues</bugs-to>
 	</upstream>
 </pkgmetadata>
