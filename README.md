@@ -11,6 +11,9 @@ Packages currently available in this overlay:
 - **games-fps/tesseract-sauerbraten**
   - Sauerbraten with the Tesseract graphics update
   - https://github.com/OuluLinux/Tesseract-Sauerbraten
+- **x11-drivers/xlibre-xorgxrdp** (draft, untested compile)
+  - XLibre driver modules for xrdp; replaces `net-misc/xorgxrdp` after Xlibre migration
+  - https://github.com/neutrinolabs/xorgxrdp
 
 ## Installation
 
