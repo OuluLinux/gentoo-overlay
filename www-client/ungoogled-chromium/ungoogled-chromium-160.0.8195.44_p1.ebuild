@@ -2196,9 +2196,19 @@ EOF
 			link_args+=" -L${WORKDIR}/rustc-dev/lib/rustlib/${rustc_host}/lib"
 		fi
 
+		# Cargo prepends the rustlib dir to LD_LIBRARY_PATH for build
+		# scripts; with bentoo's rust-bin split layout that makes the
+		# loader pick the rustlib copy of librustc_driver, whose $ORIGIN
+		# search then misses libLLVM kept under <prefix>/lib (rustversion's
+		# build script dies with an empty `rustc --version`). Prepend the
+		# libLLVM dir so both copies resolve.
+		local cargo_env=()
+		[[ -n ${llvm_libdir} ]] && cargo_env+=( "LD_LIBRARY_PATH=${llvm_libdir}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" )
+
 		(
 			cd "${crubit_src}" || exit 1
-			env CARGO_HOME="${WORKDIR}/crubit-cargo-home" \
+			env "${cargo_env[@]}" \
+				CARGO_HOME="${WORKDIR}/crubit-cargo-home" \
 				RUSTC="${rustc_bin}" \
 				RUSTC_BOOTSTRAP=1 \
 				RUSTFLAGS="${link_args}" \
