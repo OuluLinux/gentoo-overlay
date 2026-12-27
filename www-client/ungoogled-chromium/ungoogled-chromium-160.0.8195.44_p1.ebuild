@@ -2218,6 +2218,56 @@ EOF
 		# The tool itself, in the canonical root the crubit gni points at
 		cp "${crubit_src}/target/release/cc_bindings_from_rs" "${crubit_root}/bin/" || die
 
+		# Chromium 160's shipping code needs the cpp->rust direction too:
+		# //build/rust/std generates blink font-support bindings through
+		# rs_bindings_from_cc, which links clang/LLVM *static* libs whose
+		# APIs must match the crubit pin. Distro llvm-23 headers lack
+		# several tip-of-tree APIs crubit expects (getDefaultedFunctionKind,
+		# SemaProxy.h, ...), so compile against a pinned llvm-project
+		# checkout with static libs instead ($CRUBIT_LLVM_ROOT overrides;
+		# default is /musiikki/tools/llvm-crubit @ 7dbd3e4395179, dated the
+		# day after the crubit pin). See PF4Public issues #558/#559.
+		local crubit_llvm_root=${CRUBIT_LLVM_ROOT:-/musiikki/tools/llvm-crubit}
+		local crubit_llvm_build="${crubit_llvm_root}/build"
+		# libclangTooling.a is NOT part of the plain "clang" ninja target
+		# graph; build "clang clangTooling" or the final link dies on
+		# clang::tooling::ToolInvocation symbols
+		[[ -f ${crubit_llvm_build}/lib/libLLVMSupport.a \
+		   -a -f ${crubit_llvm_build}/lib/libclangTooling.a ]] || die \
+			"incomplete crubit LLVM static build under ${crubit_llvm_build} (need libLLVMSupport.a + libclangTooling.a; override root with CRUBIT_LLVM_ROOT)"
+
+		# CRUBIT_LLVM_DEV_DATE selects crubit's LLVM-compat branches; it
+		# must be the UTC commit date of the pinned llvm-project revision
+		local crubit_dev_date
+		crubit_dev_date=$(git -C "${crubit_llvm_root}" log -1 --format=%cd --date=format:%Y%m%d 2>/dev/null) || crubit_dev_date=""
+		[[ ${crubit_dev_date} =~ ^[0-9]{8}$ ]] || crubit_dev_date=20261127
+
+		# collect_static_libs takes DIRECTORIES: it scans each for .a
+		# archives, filters unneeded ones by stem (*Main, target backends,
+		# lld, ...) and appends -lz itself
+		local clang_libs_static="${crubit_llvm_build}/lib"
+
+		# Generated Config/*.h land under <build>/include and clang's
+		# TableGen .inc files under <build>/tools/clang/include; the rest
+		# of the headers come from the checkout
+		local clang_includes="${crubit_llvm_root}/clang/include:${crubit_llvm_root}/llvm/include"
+		clang_includes+=":${crubit_llvm_build}/tools/clang/include:${crubit_llvm_build}/include"
+
+		(
+			cd "${crubit_src}" || exit 1
+			env "${cargo_env[@]}" \
+				CARGO_HOME="${WORKDIR}/crubit-cargo-home" \
+				RUSTC="${rustc_bin}" \
+				RUSTC_BOOTSTRAP=1 \
+				RUSTFLAGS="${link_args}" \
+				CXX="$(get_llvm_prefix)/bin/clang++" \
+				CXXFLAGS="-DCRUBIT_LLVM_DEV_DATE=${crubit_dev_date}" \
+				CLANG_INCLUDE_PATH="${clang_includes}" \
+				CLANG_LIB_STATIC_PATH="${clang_libs_static}" \
+				"${cargo_bin}" build --release --offline --locked --bin rs_bindings_from_cc
+		) || die
+		cp "${crubit_src}/target/release/rs_bindings_from_cc" "${crubit_root}/bin/" || die
+
 		# Support sources for //build/rust/crubit
 		mkdir -p "${crubit_root}/lib/third_party/crubit" || die
 		cp "${crubit_src}"/{BUILD.gn,crubit.gni,LICENSE} "${crubit_root}/lib/third_party/crubit/" || die
