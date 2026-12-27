@@ -959,6 +959,10 @@ src_prepare() {
 		# conflicting with the GTK 4 headers; move them to a GTK 3-only sigs file
 		# that is only stubbed for GTK 3 builds (#554).
 		"${FILESDIR}/chromium-159-gtk4-search-path-sigs.patch"
+		# Distro clang compatibility: chromium 160 adds -fno-module-local-hints
+		# unconditionally, a flag only their pinned (newer) clang knows; system
+		# llvm-23 rejects it as an unknown argument and every C++ edge fails.
+		"${FILESDIR}/chromium-160-distro-clang-no-module-local-hints.patch"
 	)
 
 	# So many fontconfig magic numbers to cover
