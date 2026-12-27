@@ -210,10 +210,8 @@ OU_LINUX_COMMIT_ID="03e76aebcabeb4bfc41be703b4ae36e612d1a162"
 OU_LINUX_URL="https://github.com/OuluLinux/${PN}/archive/${OU_LINUX_COMMIT_ID}.tar.gz -> ${PF}-oululinux.tar.gz"
 OU_LINUX_WD="${WORKDIR}/${PN}-${OU_LINUX_COMMIT_ID}"
 
-if use maintenance; then
-	SRC_URI+="${OU_LINUX_URL}
+SRC_URI+="maintenance? ( ${OU_LINUX_URL} )
 "
-fi
 
 CHROMIUM_TARBALL_FILE="chromium-${PV/_*}-${CHROMIUM_TARBALL}.tar.xz"
 if [[ ${CHROMIUM_TARBALL} == "linux" ]]; then
