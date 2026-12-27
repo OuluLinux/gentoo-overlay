@@ -2232,9 +2232,9 @@ EOF
 		# libclangTooling.a is NOT part of the plain "clang" ninja target
 		# graph; build "clang clangTooling" or the final link dies on
 		# clang::tooling::ToolInvocation symbols
-		[[ -f ${crubit_llvm_build}/lib/libLLVMSupport.a \
-		   -a -f ${crubit_llvm_build}/lib/libclangTooling.a ]] || die \
-			"incomplete crubit LLVM static build under ${crubit_llvm_build} (need libLLVMSupport.a + libclangTooling.a; override root with CRUBIT_LLVM_ROOT)"
+		if [[ ! -f ${crubit_llvm_build}/lib/libLLVMSupport.a || ! -f ${crubit_llvm_build}/lib/libclangTooling.a ]]; then
+			die "incomplete crubit LLVM static build under ${crubit_llvm_build} (need libLLVMSupport.a + libclangTooling.a; override root with CRUBIT_LLVM_ROOT)"
+		fi
 
 		# CRUBIT_LLVM_DEV_DATE selects crubit's LLVM-compat branches; it
 		# must be the UTC commit date of the pinned llvm-project revision
