@@ -845,6 +845,14 @@ src_unpack() {
 	# from it when !bundled-toolchain)
 	if use !bundled-toolchain; then
 		unpack "crubit-${CRUBIT_REVISION}.tar.gz"
+		# OuluLinux: with the system stable rustfmt, crubit's retry pass
+		# (--unstable-features --file-lines ...) dies on "Unrecognized option";
+		# upstream panics on the resulting broken pipe (join() re-raise aborts
+		# the tool mid-generation). Tolerate EPIPE and fall back to the
+		# first-pass formatting instead — cosmetic-only loss.
+		pushd "${WORKDIR}/crubit-${CRUBIT_REVISION}" >/dev/null || die
+		patch -p1 < "${FILESDIR}/crubit-token-stream-printer-broken-pipe-tolerant.patch" || die
+		popd >/dev/null || die
 	fi
 
 	# # This is a dirty hack, but we need rollup to build successfully and it's proving to be challenging
@@ -970,6 +978,13 @@ src_prepare() {
 		# upstream's own rustc_nightly_capability switch in
 		# //build/config/rust.gni (false for custom toolchains).
 		"${FILESDIR}/chromium-160-distro-rust-no-nightly-zflags.patch"
+		# Crubit/distro-clang compatibility: PF4's args.gn feeds crubit's embedded
+		# parser the DISTRO clang resource dir as -resource-dir plus a shadowing
+		# -I, which breaks libc++ header resolution ("didn't find libc++'s
+		# <stddef.h>"). Rewrite out-of-tree resource dirs to a trailing
+		# -idirafter inside the crubit action wrapper; in-tree (bundled-clang)
+		# setups are untouched.
+		"${FILESDIR}/chromium-160-crubit-wrapper-distro-resdir-idirafter.patch"
 	)
 
 	# So many fontconfig magic numbers to cover

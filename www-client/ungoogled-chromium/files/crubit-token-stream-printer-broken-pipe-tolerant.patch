@@ -1,0 +1,25 @@
+--- a/common/token_stream_printer.rs
++++ b/common/token_stream_printer.rs
+@@ -541,11 +541,18 @@
+         .unwrap_or_else(|e| panic!("Failed to spawn {exe_name} at {exe_path:?}: {e}"));
+ 
+     let mut stdin = child.stdin.take().unwrap_or_else(|| panic!("Failed to open {exe_name} stdin"));
+-    let exe_name_string = exe_name.to_string();
++    // OuluLinux: a broken pipe here means the child died before draining our
++    // input (e.g. stable rustfmt rejecting the nightly-only --unstable-features
++    // retry flag with "Unrecognized option"). Surface that through the child's
++    // exit status instead of panicking: callers treat formatting as
++    // best-effort (`unwrap_or(formatted)`), but a panic in this thread is
++    // re-raised by join() below and aborts the whole process.
+     let handle = std::thread::spawn(move || {
+-        stdin
+-            .write_all(input.as_bytes())
+-            .unwrap_or_else(|_| panic!("Failed to write to {exe_name_string} stdin"));
++        if let Err(e) = stdin.write_all(input.as_bytes()) {
++            if e.kind() != std::io::ErrorKind::BrokenPipe {
++                panic!("Failed to write to stdin: {e}");
++            }
++        }
+     });
+     let output =
+         child.wait_with_output().unwrap_or_else(|_| panic!("Failed to read {exe_name} stdout"));

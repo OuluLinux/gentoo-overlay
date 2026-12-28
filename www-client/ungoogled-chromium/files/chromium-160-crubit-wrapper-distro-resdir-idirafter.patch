@@ -1,0 +1,100 @@
+--- a/build/rust/gni_impl/rust_api_from_cpp_wrapper.py
++++ b/build/rust/gni_impl/rust_api_from_cpp_wrapper.py
+@@ -29,6 +29,88 @@
+ )
+ 
+ 
++def _oululinux_distro_resdir_fixup(clang_args):
++    """OuluLinux: distro-clang compat for crubit's embedded parser.
++
++    When gn is wired to system components, bindgen_clang_resource_dir /
++    bindgen_extra_clang_args inject the DISTRO clang resource dir in two forms
++    that break parsing of Chromium's bundled libc++ headers:
++
++    * ``-resource-dir <V>``: libTooling places it ahead of the -isystem C++
++      header dirs, so ``#include_next`` from within them cannot find the
++      platform stddef.h anymore.
++    * ``-I<V>``: searched before every -isystem dir, the distro stddef.h
++      shadows libc++'s own and libc++'s <cstddef> guard aborts with
++      "didn't find libc++'s <stddef.h> header".
++
++    Both are rewritten into a single trailing ``-idirafter <V>``, which is
++    searched last and thus only supplies builtin headers as a fallback.
++    Resource dirs inside the source tree (upstream's bundled-clang setup)
++    are left untouched.
++    """
++    cwd = os.getcwd()
++    src_root = os.path.realpath(os.path.join(cwd, os.pardir, os.pardir))
++
++    def _canonical(value):
++        if not os.path.isabs(value):
++            value = os.path.join(cwd, value)
++        return os.path.realpath(value)
++
++    def _in_src_tree(value):
++        candidate = _canonical(value)
++        return candidate == src_root or candidate.startswith(src_root + os.sep)
++
++    # Collect out-of-tree resource dirs; drop their -resource-dir flags.
++    resdirs = []
++    stripped = []
++    i = 0
++    while i < len(clang_args):
++        arg = clang_args[i]
++        if arg == '-resource-dir' and i + 1 < len(clang_args):
++            value = clang_args[i + 1]
++            if _in_src_tree(value):
++                stripped.extend([arg, value])
++            elif value not in resdirs:
++                resdirs.append(value)
++            i += 2
++            continue
++        if arg.startswith('-resource-dir='):
++            value = arg[len('-resource-dir=') :]
++            if _in_src_tree(value):
++                stripped.append(arg)
++            elif value not in resdirs:
++                resdirs.append(value)
++            i += 1
++            continue
++        stripped.append(arg)
++        i += 1
++
++    if not resdirs:
++        return clang_args
++
++    resdir_canonical = {_canonical(v) for v in resdirs}
++
++    # Drop -I entries pointing at a converted resource dir.
++    out = []
++    i = 0
++    while i < len(stripped):
++        arg = stripped[i]
++        if arg == '-I' and i + 1 < len(stripped):
++            if _canonical(stripped[i + 1]) in resdir_canonical:
++                i += 2
++                continue
++        elif arg.startswith('-I') and len(arg) > 2:
++            if _canonical(arg[2:]) in resdir_canonical:
++                i += 1
++                continue
++        out.append(arg)
++        i += 1
++
++    for value in resdirs:
++        out.extend(['-idirafter', value])
++    return out
++
++
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument(
+@@ -53,6 +135,8 @@
+     clang_split_index = args.args.index('--')
+     generator_args = args.args[:clang_split_index]
+     clang_args = filter_clang_args(args.args[clang_split_index + 1 :])
++    # OuluLinux: see _oululinux_distro_resdir_fixup docstring.
++    clang_args = _oululinux_distro_resdir_fixup(clang_args)
+ 
+     if 'CRUBIT_DEBUG' in os.environ:
+         generator_args.append(
