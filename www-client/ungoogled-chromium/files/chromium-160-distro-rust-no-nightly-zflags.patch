@@ -15,11 +15,11 @@
 -    # For deterministic builds, keep the local machine's current working
 -    # directory from appearing in build outputs.
 -    "-Zremap-cwd-prefix=.",
-+  # OuluLinux: every -Z option below requires a nightly rustc; against a
-+  # custom stable toolchain (rust_sysroot_absolute != "") they abort each Rust
-+  # edge with "the option `Z` is only accepted on the nightly compiler".
-+  # rustc_nightly_capability is upstream's switch for exactly this config.
-+  if (rustc_nightly_capability) {
++  # OuluLinux: every -Z option below requires a nightly rustc; against a custom
++  # stable toolchain (rust_sysroot_absolute != "") they abort each Rust edge
++  # with "the option `Z` is only accepted on the nightly compiler". capability
++  # is forced TRUE in-tree via build_with_chromium, hence the extra check.
++  if (rustc_nightly_capability && rust_sysroot_absolute == "") {
 +    rustflags += [
 +      # To make Rust .d files compatible with ninja
 +      "-Zdep-info-omit-d-target",
@@ -50,7 +50,7 @@
 +  # OuluLinux: -Zallow-features is nightly-only; on a stable custom toolchain
 +  # rustc rejects unstable #![feature()] usage regardless, so omitting the
 +  # flag is semantically equivalent here.
-+  if (rustc_nightly_capability) {
++  if (rustc_nightly_capability && rust_sysroot_absolute == "") {
 +    rustflags = [ "-Zallow-features=" ]
 +  }
  }
@@ -76,7 +76,7 @@
 +
 +  # OuluLinux: -Zdefault-visibility is nightly-only; on custom stable
 +  # toolchains rustc keeps its default visibility rules instead.
-+  if (rustc_nightly_capability) {
++  if (rustc_nightly_capability && rust_sysroot_absolute == "") {
 +    rustflags = [ "-Zdefault-visibility=hidden" ]
 +  }
  
@@ -103,7 +103,7 @@
 +  # OuluLinux: -Zallow-features is nightly-only. On custom stable toolchains
 +  # features that rustc has since stabilized still compile; genuinely
 +  # unstable ones cannot be enabled without nightly regardless of this flag.
-+  if (rustc_nightly_capability) {
++  if (rustc_nightly_capability && rust_sysroot_absolute == "") {
 +    rustflags = [ "-Zallow-features=" + string_join(",", _allowed_features) ]
 +  }
  }
