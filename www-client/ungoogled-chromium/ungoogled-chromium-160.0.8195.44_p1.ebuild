@@ -963,6 +963,13 @@ src_prepare() {
 		# unconditionally, a flag only their pinned (newer) clang knows; system
 		# llvm-23 rejects it as an unknown argument and every C++ edge fails.
 		"${FILESDIR}/chromium-160-distro-clang-no-module-local-hints.patch"
+		# Distro rust compatibility: this ebuild points gn at the system stable
+		# rust (rust_sysroot_absolute), but chromium 160 injects six nightly-only
+		# -Z rustflags unconditionally, aborting every gn-managed Rust edge with
+		# "the option `Z` is only accepted on the nightly compiler". Gate them on
+		# upstream's own rustc_nightly_capability switch in
+		# //build/config/rust.gni (false for custom toolchains).
+		"${FILESDIR}/chromium-160-distro-rust-no-nightly-zflags.patch"
 	)
 
 	# So many fontconfig magic numbers to cover
