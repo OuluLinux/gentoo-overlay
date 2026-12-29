@@ -88,8 +88,9 @@ def main():
     )
 
     # Generate AppData (AppStream)
+    # Chromium 160 renamed appdata.xml.template to metainfo.xml.template upstream.
     installer.process_template(
-        Path("chrome/installer/linux/common/appdata.xml.template"),
+        Path("chrome/installer/linux/common/metainfo.xml.template"),
         Path(f"out/Release/ungoogled-chromium-browser{channel_suffix}.appdata.xml"),
         context,
     )
