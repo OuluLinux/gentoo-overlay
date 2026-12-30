@@ -863,6 +863,14 @@ src_unpack() {
 	#	unpack cromite-${CROMITE_COMMIT_ID}.tar.gz
 	#fi
 
+	# OuluLinux: this custom src_unpack only materialises explicitly listed
+	# archives, so the maintenance delta repo (component sources + wire patch
+	# that src_prepare expects under ${OU_LINUX_WD}) must be unpacked here too.
+	if use maintenance; then
+		einfo "Unpacking OuluLinux maintenance delta ..."
+		unpack "${PF}-oululinux.tar.gz" || die "Failed to unpack OuluLinux maintenance delta"
+	fi
+
 	unpack ${UGC_URL#*->}
 }
 
